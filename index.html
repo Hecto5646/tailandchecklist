@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Checklist Tailandia · Edición familiar</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --teal-dark:#12332F;
+  --teal:#2F7D74;
+  --teal-soft:#5FA79C;
+  --teal-pale:#E7F1EE;
+  --cream:#FFFBF4;
+  --sand:#F4ECDD;
+  --coral:#E2704F;
+  --coral-light:#FBE9E2;
+  --gold:#C9932A;
+  --gold-light:#F8F0DC;
+  --ink:#1E2A27;
+  --gray:#6E6B63;
+  --line:#E4DDCC;
+  --accent:var(--teal);
+  --accent-light:var(--teal-pale);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:'Inter', sans-serif;
+  color:var(--ink);
+  background:var(--cream);
+  min-height:100vh;
+  overscroll-behavior-y:contain;
+}
+h1,h2,h3{ font-family:'Fraunces', serif; margin:0; }
+button{ font-family:inherit; }
+::selection{ background:var(--gold-light); }
+
+/* ============ SCREEN: PICKER ============ */
+#picker{
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  background:
+    radial-gradient(120% 60% at 15% -10%, rgba(255,255,255,0.10) 0%, transparent 60%),
+    linear-gradient(165deg, var(--teal-dark) 0%, var(--teal) 62%, var(--teal-soft) 100%);
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+}
+#picker .deco{
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(255,255,255,0.25);
+}
+#picker .deco1{ width:340px; height:340px; top:-140px; right:-120px; }
+#picker .deco2{ width:220px; height:220px; bottom:-90px; left:-90px; border-color:rgba(201,147,42,0.45); }
+.picker-inner{
+  position:relative; z-index:2;
+  padding:56px 22px 28px;
+  display:flex; flex-direction:column; flex:1;
+}
+.eyebrow-top{
+  letter-spacing:3px; text-transform:uppercase; font-size:11px;
+  color:var(--gold-light); opacity:0.9; margin-bottom:14px; font-weight:600;
+}
+.picker-title{
+  font-size:34px; line-height:1.12; font-weight:600; margin-bottom:8px;
+}
+.picker-title em{ font-style:normal; color:var(--gold); }
+.picker-sub{
+  font-size:14.5px; font-style:italic; color:#EAF4F1; opacity:0.92;
+  border-left:2px solid var(--gold); padding-left:12px; margin-bottom:22px;
+}
+.trip-card{
+  background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.28);
+  border-radius:16px; padding:14px 16px; margin-bottom:26px; backdrop-filter:blur(3px);
+}
+.trip-row{
+  display:flex; justify-content:space-between; padding:6px 0;
+  border-bottom:1px solid rgba(255,255,255,0.18); font-size:13.5px;
+}
+.trip-row:last-child{ border-bottom:none; }
+.trip-row .label{ color:var(--gold-light); text-transform:uppercase; letter-spacing:0.6px; font-size:10.5px; opacity:0.85; }
+.who-label{
+  font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#EAF4F1;
+  opacity:0.75; margin-bottom:10px; font-weight:600;
+}
+.who-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:auto;
+}
+.who-card{
+  appearance:none; border:none; cursor:pointer; text-align:left;
+  background:rgba(255,255,255,0.95);
+  border-radius:18px; padding:16px 14px 14px;
+  display:flex; flex-direction:column; gap:6px;
+  color:var(--ink);
+  box-shadow:0 8px 20px rgba(0,0,0,0.18);
+  transition:transform .15s ease, box-shadow .15s ease;
+  position:relative; overflow:hidden;
+}
+.who-card:active{ transform:scale(0.96); }
+.who-card::before{
+  content:''; position:absolute; top:0; left:0; right:0; height:5px;
+  background:var(--card-accent);
+}
+.who-emoji{ font-size:28px; line-height:1; }
+.who-name{ font-family:'Fraunces', serif; font-weight:600; font-size:17px; color:var(--teal-dark); }
+.who-age{ font-size:11.5px; color:var(--gray); }
+.who-progress-wrap{
+  margin-top:4px; height:5px; border-radius:3px; background:var(--line); overflow:hidden;
+}
+.who-progress-bar{ height:100%; background:var(--card-accent); border-radius:3px; width:0%; }
+.who-progress-text{ font-size:10px; color:var(--gray); margin-top:3px; }
+
+.picker-footer{
+  text-align:center; font-size:11.5px; color:#EAF4F1; opacity:0.65;
+  padding-top:24px; letter-spacing:0.3px;
+}
+
+/* ============ SCREEN: APP ============ */
+#app{ display:none; min-height:100vh; flex-direction:column; }
+#app.active{ display:flex; }
+
+.topbar{
+  position:sticky; top:0; z-index:20;
+  background:var(--teal-dark); color:#fff;
+  padding:14px 16px calc(14px + var(--safe-b,0px));
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.14);
+}
+.switch-btn{
+  appearance:none; background:rgba(255,255,255,0.14); border:none; color:#fff;
+  width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.switch-btn:active{ background:rgba(255,255,255,0.28); }
+.topbar-mid{ flex:1; min-width:0; }
+.topbar-name{ font-family:'Fraunces', serif; font-size:16.5px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.topbar-tag{ font-size:11px; color:rgba(255,255,255,0.65); margin-top:1px; }
+.ring-wrap{ position:relative; width:44px; height:44px; flex-shrink:0; }
+.ring-wrap svg{ transform:rotate(-90deg); }
+.ring-bg{ fill:none; stroke:rgba(255,255,255,0.18); stroke-width:4; }
+.ring-fg{ fill:none; stroke:var(--accent-ring, #C9932A); stroke-width:4; stroke-linecap:round; transition:stroke-dashoffset .4s ease; }
+.ring-pct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+
+.hero-strip{
+  background:linear-gradient(120deg, var(--teal) 0%, var(--teal-soft) 100%);
+  color:#fff; padding:16px 16px 20px; font-size:13px;
+}
+.hero-strip b{ font-family:'Fraunces', serif; font-size:17px; display:block; margin-bottom:3px; font-weight:600; }
+
+.content{
+  flex:1; padding:14px 14px calc(120px + var(--safe-b,0px));
+  max-width:640px; width:100%; margin:0 auto;
+}
+
+/* Accordion sections */
+details.acc{
+  background:#fff; border:1px solid var(--line); border-radius:14px;
+  margin-bottom:12px; overflow:hidden;
+}
+details.acc[open]{ box-shadow:0 4px 16px rgba(23,63,59,0.07); }
+details.acc summary{
+  list-style:none; cursor:pointer; padding:14px 14px 14px 12px;
+  display:flex; align-items:center; gap:10px;
+}
+details.acc summary::-webkit-details-marker{ display:none; }
+.acc-icon{
+  width:36px; height:36px; border-radius:10px; flex-shrink:0;
+  background:var(--sec-tint, var(--teal-pale)); display:flex; align-items:center; justify-content:center;
+  font-size:17px;
+}
+.acc-titles{ flex:1; min-width:0; }
+.acc-title{ font-family:'Fraunces', serif; font-size:15.5px; font-weight:600; color:var(--teal-dark); }
+.acc-sub{ font-size:11.5px; color:var(--gray); margin-top:1px; }
+.acc-count{
+  font-size:11px; font-weight:700; color:var(--sec-color, var(--teal));
+  background:var(--sec-tint, var(--teal-pale)); border-radius:20px; padding:4px 9px;
+  flex-shrink:0; white-space:nowrap;
+}
+.acc-count.done{ background:#DFF0E4; color:#2C7A45; }
+.chev{ width:9px; height:9px; border-right:2px solid var(--gray); border-bottom:2px solid var(--gray); transform:rotate(-45deg); transition:transform .2s ease; flex-shrink:0; margin-right:2px;}
+details.acc[open] .chev{ transform:rotate(45deg); }
+
+.acc-body{ padding:2px 14px 16px; }
+
+p.txt{ font-size:13.3px; line-height:1.55; color:var(--ink); margin:6px 0 10px; }
+p.txt.small{ font-size:12px; color:var(--gray); }
+
+.cardgrid{ display:flex; flex-direction:column; gap:8px; margin:8px 0 12px; }
+.mini-card{ background:var(--sand); border-radius:12px; padding:10px 12px; }
+.mini-card h4{ font-family:'Fraunces', serif; font-size:13px; color:var(--teal-dark); margin-bottom:3px; font-weight:600; }
+.mini-card p{ font-size:12px; color:var(--ink); margin:0; line-height:1.5; }
+
+table.ref{ width:100%; border-collapse:collapse; font-size:11.8px; margin:8px 0 12px; }
+table.ref th{ background:var(--teal); color:#fff; text-align:left; padding:7px 8px; font-size:11.3px; }
+table.ref td{ padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+table.ref tr:nth-child(even) td{ background:var(--teal-pale); }
+table.ref td.c, table.ref th.c{ text-align:center; }
+table.ref td.mine, table.ref th.mine{ background:var(--gold-light) !important; font-weight:700; color:#7A5A17; position:relative; }
+table.ref td.mine::after{ content:'★'; font-size:9px; margin-left:3px; color:var(--gold); }
+
+.box{ border-radius:11px; padding:10px 12px; margin:9px 0; font-size:12.3px; line-height:1.5; }
+.box .bt{ font-weight:700; display:block; margin-bottom:3px; font-size:12px; }
+.box.tip{ background:var(--gold-light); border-left:3px solid var(--gold); }
+.box.tip .bt{ color:#8a651c; }
+.box.warn{ background:var(--coral-light); border-left:3px solid var(--coral); }
+.box.warn .bt{ color:#b8492a; }
+.box.info{ background:var(--teal-pale); border-left:3px solid var(--teal); }
+.box.info .bt{ color:var(--teal-dark); }
+
+.group-label{
+  font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+  color:var(--teal); margin:14px 0 4px;
+}
+.group-label:first-child{ margin-top:4px; }
+
+.chips{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
+.chip{
+  background:var(--sand); color:var(--teal-dark); border:1px solid var(--gold);
+  border-radius:20px; padding:4px 11px; font-size:11px;
+}
+
+ul.check{ list-style:none; margin:4px 0 6px; padding:0; }
+.item{
+  display:flex; align-items:flex-start; gap:10px;
+  padding:9px 4px; border-bottom:1px solid #F0EBDE; cursor:pointer;
+  user-select:none; -webkit-user-select:none;
+  transition:background .15s ease;
+}
+.item:last-child{ border-bottom:none; }
+.item:active{ background:#FAF6EC; }
+.box-chk{
+  width:21px; height:21px; border-radius:7px; border:2px solid var(--it-color, var(--teal));
+  flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center;
+  transition:background .15s ease, border-color .15s ease;
+}
+.box-chk svg{ width:12px; height:12px; opacity:0; transform:scale(0.5); transition:opacity .15s ease, transform .15s ease; }
+.item.checked .box-chk{ background:var(--it-color, var(--teal)); }
+.item.checked .box-chk svg{ opacity:1; transform:scale(1); }
+.item-text{ flex:1; min-width:0; }
+.item-title{ font-size:13.4px; color:var(--ink); line-height:1.4; font-weight:500; }
+.item.checked .item-title{ color:var(--gray); text-decoration:line-through; text-decoration-color:var(--line); }
+.item-desc{ font-size:11.3px; color:var(--gray); margin-top:2px; line-height:1.4; }
+.item.checked .item-desc{ opacity:0.6; }
+
+.two-col{ column-count:1; }
+@media(min-width:420px){ .two-col{ column-count:2; column-gap:14px; } .two-col .item{ break-inside:avoid; } }
+
+/* Reset zone */
+.reset-zone{
+  margin-top:6px; background:#fff; border:1px dashed var(--coral);
+  border-radius:16px; padding:18px 16px; text-align:center;
+}
+.reset-zone p{ font-size:12px; color:var(--gray); margin:6px 0 14px; line-height:1.5; }
+.reset-btn{
+  appearance:none; border:none; cursor:pointer;
+  background:var(--coral); color:#fff; font-weight:700; font-size:14.5px;
+  padding:13px 22px; border-radius:30px; width:100%;
+  box-shadow:0 6px 16px rgba(226,112,79,0.35);
+}
+.reset-btn:active{ transform:scale(0.98); }
+
+.made-with{ text-align:center; font-size:10.5px; color:var(--gray); opacity:0.7; margin:18px 0 4px; }
+
+@media(prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= PANTALLA 1: SELECCIÓN DE PERSONA ================= -->
+<div id="picker">
+  <div class="deco deco1"></div>
+  <div class="deco deco2"></div>
+  <div class="picker-inner">
+    <div class="eyebrow-top">Guía de viaje · Edición familiar</div>
+    <h1 class="picker-title">Checklist<br><em>Viaje a Tailandia</em> 🇹🇭</h1>
+    <div class="picker-sub">Bangkok · Chiang Mai · Koh Samui</div>
+
+    <div class="trip-card">
+      <div class="trip-row"><span class="label">Fechas</span><span>4 – 20 de agosto</span></div>
+      <div class="trip-row"><span class="label">Duración</span><span>17 días</span></div>
+      <div class="trip-row"><span class="label">Ruta</span><span>España → Turquía → Bangkok</span></div>
+    </div>
+
+    <div class="who-label">¿Quién eres?</div>
+    <div class="who-grid" id="whoGrid"></div>
+
+    <div class="picker-footer">Tu progreso se guarda solo en tu móvil, como una cuenta propia.</div>
+  </div>
+</div>
+
+<!-- ================= PANTALLA 2: APP ================= -->
+<div id="app">
+  <div class="topbar">
+    <button class="switch-btn" id="switchBtn" title="Cambiar de persona">↺</button>
+    <div class="topbar-mid">
+      <div class="topbar-name"><span id="topName"></span></div>
+      <div class="topbar-tag">Tu maleta para Tailandia</div>
+    </div>
+    <div class="ring-wrap">
+      <svg width="44" height="44" viewBox="0 0 44 44">
+        <circle class="ring-bg" cx="22" cy="22" r="18"></circle>
+        <circle class="ring-fg" id="ringFg" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="113"></circle>
+      </svg>
+      <div class="ring-pct" id="ringPct">0%</div>
+    </div>
+  </div>
+
+  <div class="hero-strip">
+    <b id="heroLine">¡Vamos a preparar tu maleta!</b>
+    <span id="heroSub">Toca cada apartado y marca lo que ya tengas listo.</span>
+  </div>
+
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+/* ============================================================
+   DATOS
+   ============================================================ */
+const PEOPLE = [
+  { id:'vanesa', name:'Vanesa', age:43, emoji:'👩', accent:'#2F7D74' },
+  { id:'ruben',  name:'Rubén',  age:49, emoji:'👨', accent:'#12332F' },
+  { id:'hector', name:'Héctor', age:15, emoji:'🧑', accent:'#E2704F' },
+  { id:'martin', name:'Martín', age:12, emoji:'🧒', accent:'#C9932A' },
+];
+
+const STORE_PREFIX = 'thai-checklist-v1:';
+const CURRENT_KEY  = STORE_PREFIX + 'current-user';
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+// helper para construir un <li> de checklist
+function chk(id, title, desc, color){
+  const c = color ? ` style="--it-color:${color}"` : '';
+  return `<div class="item" data-id="${id}"${c}>
+    <span class="box-chk"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="item-text">
+      <div class="item-title">${title}</div>
+      ${desc ? `<div class="item-desc">${desc}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+const GOLD='#C9932A', CORAL='#E2704F';
+
+/* ============================================================
+   SECCIONES  (icono, color, título, subtítulo, contenido HTML)
+   ============================================================ */
+const SECTIONS = [
+{
+  id:'clima', icon:'🌦️', tint:'#EAF4F1', color:'#2F7D74',
+  title:'Clima y contexto', sub:'Qué esperar de Tailandia en agosto',
+  noCount:true,
+  html:`
+    <p class="txt">Agosto cae en plena <b>temporada de lluvias (monzón del suroeste)</b>. No llueve todo el día: lo habitual son chubascos intensos pero cortos, sobre todo por la tarde, con mañanas soleadas y muy húmedas.</p>
+    <div class="cardgrid">
+      <div class="mini-card"><h4>🌡️ Temperatura</h4><p>Entre 26°C y 34°C en Bangkok y Koh Samui. Chiang Mai algo más suave (22°C–31°C).</p></div>
+      <div class="mini-card"><h4>💧 Humedad</h4><p>Muy alta, 75%–90%. La sensación térmica es superior a la real: la ropa transpirable es clave.</p></div>
+      <div class="mini-card"><h4>🌧️ Lluvias</h4><p>Chubascos de 30–90 minutos. Koh Samui suele ser la zona más seca en esta época.</p></div>
+    </div>
+    <table class="ref">
+      <tr><th>Destino</th><th>Temp.</th><th>Qué llevar</th></tr>
+      <tr><td>Bangkok</td><td>27–34°C</td><td>Ropa ligera, chubasquero fino</td></tr>
+      <tr><td>Chiang Mai</td><td>23–31°C</td><td>Capa fina de noche, calzado que agarre en mojado</td></tr>
+      <tr><td>Koh Samui</td><td>26–32°C</td><td>Ropa de playa, protección solar alta</td></tr>
+    </table>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Lleva siempre un chubasquero fino o paraguas plegable en la mochila de mano: los chubascos calan si no vas preparado.</div>
+    <div class="box info"><span class="bt">ℹ️ Buenas costumbres</span>Para templos hay que cubrir hombros y rodillas.</div>
+    <div class="box warn"><span class="bt">⚠️ A tener en cuenta</span>El sol tropical quema incluso con cielo nublado: protección solar todos los días.</div>
+  `
+},
+{
+  id:'doc', icon:'📑', tint:'#E7F1EE', color:'#2F7D74',
+  title:'Documentación imprescindible', sub:'Lo más importante. Revísalo dos veces',
+  html:`
+    <div class="box warn"><span class="bt">⚠️ Regla de los 6 meses</span>El pasaporte debe tener validez mínima de <b>6 meses</b> desde la entrada a Tailandia. España tiene exención de visado hasta 30 días, pero comprueba la normativa vigente.</div>
+    <ul class="check">
+      ${chk('doc1','Pasaporte de cada miembro de la familia','Sin él no se puede embarcar')}
+      ${chk('doc2','Reservas de hoteles/apartamentos','Inmigración puede pedir justificante de alojamiento y vuelo de salida')}
+      ${chk('doc3','Seguro de viaje (póliza y nº de asistencia)','Imprescindible para urgencias médicas fuera de la UE. Guárdalo también en el móvil')}
+      ${chk('doc4','Billetes de avión (ida y vuelta, con escalas)','Localizador y hora de cada tramo: España–Turquía y Turquía–Bangkok')}
+      ${chk('doc5','Tarjetas bancarias (al menos 2 distintas por familia)','Una de respaldo por si la principal falla o se bloquea')}
+      ${chk('doc6','Dinero en efectivo (euros y/o bahts)','Para los primeros gastos antes de encontrar un cajero fiable')}
+      ${chk('doc7','Copias físicas del pasaporte (2 por persona)','Útiles si se pierde el original; guárdalas separadas')}
+      ${chk('doc8','Fotos digitales de todos los documentos','Sube pasaporte, seguro, reservas y billetes a la nube, accesibles sin conexión')}
+      ${chk('doc9','Carnet de conducir + permiso internacional','Si se alquila moto o coche')}
+      ${chk('doc10','Fotos tamaño carnet (2 por persona)','Por si hace falta algún trámite o denuncia de pérdida')}
+      ${chk('doc11','Contactos de emergencia por escrito','Embajada de España en Bangkok, seguro de viaje y un familiar de contacto')}
+    </ul>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Crea una carpeta compartida (Drive o similar) con una foto de cada documento de cada persona.</div>
+  `
+},
+{
+  id:'dinero', icon:'💰', tint:'#F8F0DC', color:'#8a651c',
+  title:'Dinero', sub:'Cómo repartir el dinero para viajar tranquilos',
+  html:`
+    <p class="txt">La moneda local es el <b>baht tailandés (THB)</b>.</p>
+    <div class="group-label">Qué llevar</div>
+    <ul class="check">
+      ${chk('din1','Un poco de efectivo en euros','Para la escala en Turquía', GOLD)}
+      ${chk('din2','Algo de bahts ya cambiados o retirados a la llegada', '', GOLD)}
+      ${chk('din3','2 tarjetas por familia (débito + crédito) de bancos distintos', '', GOLD)}
+      ${chk('din4','Una tarjeta prepago de viaje sin comisiones','Opcional, muy recomendable', GOLD)}
+    </ul>
+    <table class="ref">
+      <tr><th>Concepto</th><th>Aprox./día</th></tr>
+      <tr><td>Comida y street food</td><td>800–1.500 THB</td></tr>
+      <tr><td>Transporte local</td><td>200–500 THB</td></tr>
+      <tr><td>Actividades/entradas</td><td>Variable</td></tr>
+    </table>
+    <p class="txt small">Referencia para 4 personas y 17 días. Lleva efectivo para 3–4 días como colchón; el resto puede sacarse de cajeros.</p>
+    <div class="group-label">Cómo repartirlo</div>
+    <ul class="check">
+      ${chk('din5','Reparte el efectivo entre varios adultos, no todo en una cartera')}
+      ${chk('din6','Guarda una reserva de emergencia escondida en la maleta facturada')}
+      ${chk('din7','Cada adulto lleva al menos una tarjeta propia')}
+      ${chk('din8','Da a Héctor una pequeña cantidad de efectivo propio para autonomía')}
+      ${chk('din9','Anota en el móvil (sin conexión) los números de atención por bloqueo de tarjeta')}
+      ${chk('din10','Avisa al banco de que viajas a Tailandia para evitar bloqueos por fraude')}
+    </ul>
+    <div class="group-label">Cómo guardar las tarjetas</div>
+    <ul class="check">
+      ${chk('din11','Nunca todas las tarjetas en el mismo sitio', '', CORAL)}
+      ${chk('din12','Usa una riñonera o cinturón con bolsillo oculto para la tarjeta principal', '', CORAL)}
+      ${chk('din13','Deja una tarjeta de repuesto en la caja fuerte del hotel', '', CORAL)}
+      ${chk('din14','Evita sacar la cartera entera en la calle; lleva un monedero pequeño', '', CORAL)}
+    </ul>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Los cajeros en Tailandia cobran comisión fija por operación (~220 THB). Sale más rentable sacar cantidades más grandes con menos frecuencia.</div>
+  `
+},
+{
+  id:'tec', icon:'🔌', tint:'#E7F1EE', color:'#2F7D74',
+  title:'Tecnología', sub:'Todo lo que necesita batería o cable',
+  html:`
+    <ul class="check two-col">
+      ${chk('tec1','Móvil de cada persona')}
+      ${chk('tec2','Cargador de móvil (uno por persona)')}
+      ${chk('tec3','Cargador extra de repuesto en la maleta facturada')}
+      ${chk('tec4','Power bank cargado al 100%')}
+      ${chk('tec5','Cable USB-C / Lightning de repuesto')}
+      ${chk('tec6','Adaptador de enchufe universal','Tailandia usa tipo A/C/O, 220V')}
+      ${chk('tec7','Regleta pequeña o ladrón con varios USB')}
+      ${chk('tec8','Auriculares (cable y/o inalámbricos) para cada uno')}
+      ${chk('tec9','Cámara de fotos, si se usa aparte del móvil')}
+      ${chk('tec10','Tarjetas SD de repuesto y lector de tarjetas')}
+      ${chk('tec11','Batería extra para la cámara')}
+      ${chk('tec12','Funda estanca para el móvil','Playa y barco')}
+      ${chk('tec13','Kindle o e-reader con libros descargados')}
+      ${chk('tec14','Tablet para Martín','Películas/juegos offline')}
+      ${chk('tec15','Reloj o pulsera con GPS','Opcional, útil para excursiones')}
+      ${chk('tec16','Auriculares con reducción de ruido para el vuelo largo')}
+    </ul>
+    <div class="box info"><span class="bt">ℹ️ Enchufes en Tailandia</span>Red de 220V, admite clavija plana (tipo A) y redonda (tipo C). Lleva al menos dos adaptadores para no pelearse por el enchufe del hotel.</div>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Descarga mapas offline de Bangkok, Chiang Mai y Koh Samui en Google Maps antes de salir de casa.</div>
+  `
+},
+{
+  id:'avion', icon:'🎒', tint:'#F8F0DC', color:'#8a651c',
+  title:'Mochila del avión', sub:'España → Turquía → Bangkok · 14 horas de vuelo',
+  html:`
+    <div class="group-label">😴 Para descansar</div>
+    <ul class="check">
+      ${chk('avn1','Almohada cervical hinchable')}
+      ${chk('avn2','Antifaz para dormir')}
+      ${chk('avn3','Tapones para los oídos')}
+      ${chk('avn4','Manta ligera o pashmina','El avión enfría mucho')}
+      ${chk('avn5','Calcetines cómodos de repuesto')}
+      ${chk('avn6','Sudadera o chaqueta fina')}
+    </ul>
+    <div class="group-label">🧴 Higiene y confort</div>
+    <ul class="check">
+      ${chk('avn7','Botella reutilizable vacía','Se llena tras el control')}
+      ${chk('avn8','Cepillo y pasta de dientes de viaje')}
+      ${chk('avn9','Crema hidratante y bruma facial')}
+      ${chk('avn10','Gel hidroalcohólico pequeño')}
+      ${chk('avn11','Toallitas húmedas')}
+    </ul>
+    <div class="group-label">🍫 Snacks y salud</div>
+    <ul class="check">
+      ${chk('avn12','Snacks para cada uno','Frutos secos, barritas, galletas', CORAL)}
+      ${chk('avn13','Chicles o caramelos','Ayudan con la presión en oídos', CORAL)}
+      ${chk('avn14','Medicamentos personales de uso habitual', '', CORAL)}
+      ${chk('avn15','Paracetamol/ibuprofeno para todos','En dosis de adulto y de menor', CORAL)}
+      ${chk('avn16','Algo contra el mareo, por si acaso', '', CORAL)}
+    </ul>
+    <div class="group-label">📄 Documentación a mano</div>
+    <ul class="check">
+      ${chk('avn17','Pasaportes de los 4','Nunca en la maleta facturada', GOLD)}
+      ${chk('avn18','Tarjetas de embarque (físicas o descargadas)', '', GOLD)}
+      ${chk('avn19','Seguro de viaje impreso o accesible offline', '', GOLD)}
+      ${chk('avn20','Una tarjeta bancaria y algo de efectivo', '', GOLD)}
+    </ul>
+    <div class="box warn"><span class="bt">⚠️ Repartir bien el peso</span>Reparte objetos pesados (power banks, cargadores, libros) entre varias mochilas, sobre todo para que la de Martín no vaya muy cargada.</div>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Prepara una "mini mochila" idéntica para cada persona con lo básico. Así nadie depende del adulto que lleve la mochila grande.</div>
+  `
+},
+{
+  id:'entret', icon:'🎬', tint:'#E7F1EE', color:'#2F7D74',
+  title:'Entretenimiento para el vuelo', sub:'14 horas dan para mucho',
+  html:`
+    <div class="mini-card">
+      <h4>🎥 Películas y series</h4>
+      <p>Descarga contenido offline antes de salir de casa (Netflix, Prime Video, HBO Max permiten descargas).</p>
+      <div class="chips"><span class="chip">Películas familiares</span><span class="chip">Series por episodios</span><span class="chip">Documentales de Tailandia</span></div>
+    </div>
+    <div class="mini-card" style="margin-top:8px;">
+      <h4>🎧 Música y podcasts</h4>
+      <p>Crea una lista de reproducción descargada previamente, sin depender del wifi del avión.</p>
+      <div class="chips"><span class="chip">Playlist familiar</span><span class="chip">Podcasts de viajes</span><span class="chip">Audiolibros</span></div>
+    </div>
+    <div class="group-label">📚 Lectura</div>
+    <ul class="check">
+      ${chk('ent1','Libro físico o Kindle cargado')}
+      ${chk('ent2','Cómic o novela gráfica para los más jóvenes')}
+      ${chk('ent3','Revista o guía de viaje de Tailandia')}
+    </ul>
+    <div class="group-label">🎲 Juegos</div>
+    <ul class="check">
+      ${chk('ent4','Cuaderno de sudokus o pasatiempos')}
+      ${chk('ent5','Cartas pequeñas (baraja de viaje)')}
+      ${chk('ent6','Juegos descargados en tablet/móvil (offline)')}
+      ${chk('ent7','Libreta y boli para jugar al ahorcado o similar')}
+    </ul>
+    <div class="group-label">🧶 Kit de crochet para el avión</div>
+    <div class="box info">Un proyecto de crochet pequeño es ideal para pasar las horas de vuelo.</div>
+    <ul class="check two-col">
+      ${chk('ent8','Ganchillo de plástico o bambú','Evita el metal, pasa mejor los controles', GOLD)}
+      ${chk('ent9','2–3 ovillos pequeños de hilo','Proyecto corto tipo amigurumi o granny square', GOLD)}
+      ${chk('ent10','Marcadores de punto','Clips o marcadores de plástico', GOLD)}
+      ${chk('ent11','Aguja lanera pequeña para rematar', '', GOLD)}
+      ${chk('ent12','Patrón descargado o impreso', '', GOLD)}
+      ${chk('ent13','Tijeras pequeñas de punta redonda o cortahilos', '', GOLD)}
+      ${chk('ent14','Bolsita o neceser propio para que no se enrede el hilo', '', GOLD)}
+    </ul>
+    <div class="box warn"><span class="bt">⚠️ Antes de facturar el kit de crochet</span>Muchas aerolíneas permiten ganchillos y agujas en cabina, pero las tijeras deben tener hoja corta (&lt;6 cm) y punta redondeada. Ante la duda, factura las tijeras y lleva solo un cortahilos.</div>
+  `
+},
+{
+  id:'cabina', icon:'🧳', tint:'#F8F0DC', color:'#8a651c',
+  title:'Qué va en cabina', sub:'Lo imprescindible que nunca debe facturarse',
+  html:`
+    <div class="group-label">Documentación y dinero</div>
+    <ul class="check">
+      ${chk('cab1','Pasaportes de toda la familia')}
+      ${chk('cab2','Tarjetas de embarque y reservas')}
+      ${chk('cab3','Seguro de viaje')}
+      ${chk('cab4','Tarjetas bancarias y algo de efectivo')}
+      ${chk('cab5','Copias de documentos')}
+    </ul>
+    <div class="group-label">Salud</div>
+    <ul class="check">
+      ${chk('cab6','Medicación personal de cada uno','En su envase original')}
+      ${chk('cab7','Analgésicos básicos')}
+      ${chk('cab8','Mascarillas (opcional)')}
+      ${chk('cab9','Gel hidroalcohólico (menos de 100 ml)')}
+    </ul>
+    <div class="group-label">Tecnología</div>
+    <ul class="check">
+      ${chk('cab10','Móviles, tablets y sus cargadores', '', GOLD)}
+      ${chk('cab11','Power bank','Siempre en cabina, nunca facturado', GOLD)}
+      ${chk('cab12','Auriculares', '', GOLD)}
+      ${chk('cab13','Cámara y tarjetas SD', '', GOLD)}
+    </ul>
+    <div class="group-label">Comodidad y cambio</div>
+    <ul class="check">
+      ${chk('cab14','Una muda de ropa por persona','Por si se pierde una maleta', CORAL)}
+      ${chk('cab15','Almohada cervical, antifaz, tapones', '', CORAL)}
+      ${chk('cab16','Sudadera o chaqueta fina', '', CORAL)}
+      ${chk('cab17','Neceser de higiene básico (formato viaje)', '', CORAL)}
+      ${chk('cab18','Botella de agua vacía', '', CORAL)}
+    </ul>
+    <div class="box warn"><span class="bt">⚠️ Líquidos en cabina</span>Límite habitual de <b>100 ml por envase</b>, todos dentro de una bolsa transparente de hasta 1 litro por persona.</div>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Lleva siempre una muda completa por persona en el equipaje de mano. Si una maleta facturada se retrasa, nadie se queda sin ropa limpia.</div>
+  `
+},
+{
+  id:'facturada', icon:'🧳', tint:'#E7F1EE', color:'#2F7D74',
+  title:'Qué va en la maleta grande', sub:'Todo lo que no necesitas durante el vuelo',
+  html:`
+    <ul class="check two-col">
+      ${chk('fac1','Ropa para los 17 días')}
+      ${chk('fac2','Ropa de playa y baño extra')}
+      ${chk('fac3','Chanclas y calzado de repuesto')}
+      ${chk('fac4','Neceser de higiene completo')}
+      ${chk('fac5','Protector solar y after-sun de repuesto')}
+      ${chk('fac6','Repelente de mosquitos de repuesto')}
+      ${chk('fac7','Botiquín completo')}
+      ${chk('fac8','Adaptadores de enchufe extra')}
+      ${chk('fac9','Cargadores de repuesto')}
+      ${chk('fac10','Toalla de playa de secado rápido')}
+      ${chk('fac11','Bolsa impermeable para ropa mojada')}
+      ${chk('fac12','Detergente de viaje en pastillas','Para lavar ropa ligera en el hotel')}
+      ${chk('fac13','Paraguas plegable o chubasquero de repuesto')}
+      ${chk('fac14','Cinta adhesiva y bolsas ziplock','Utilísimas de comodín')}
+      ${chk('fac15','Candado para la maleta y para taquillas')}
+      ${chk('fac16','Pequeño regalo o recuerdo si visitáis a alguien')}
+    </ul>
+    <div class="box warn"><span class="bt">⚠️ Nunca en la maleta facturada</span>Power banks, mecheros y objetos de valor (documentación, dinero, joyas) deben ir siempre en cabina.</div>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Deja un 10–15% de espacio libre en cada maleta facturada para las compras y recuerdos de Tailandia.</div>
+  `
+},
+{
+  id:'ropa', icon:'👕', tint:'#F8F0DC', color:'#8a651c',
+  title:'Ropa para 17 días', sub:'Cantidades por persona (lavando 1–2 veces)',
+  noCount:true,
+  html:`
+    <table class="ref" id="ropaTable">
+      <tr><th>Prenda</th><th class="c" data-owner="adultos">Adultos</th><th class="c" data-owner="hector">Héctor (15)</th><th class="c" data-owner="martin">Martín (12)</th></tr>
+      <tr><td>Camisetas</td><td class="c" data-owner="adultos">7</td><td class="c" data-owner="hector">8</td><td class="c" data-owner="martin">8</td></tr>
+      <tr><td>Pantalones / shorts</td><td class="c" data-owner="adultos">4</td><td class="c" data-owner="hector">4</td><td class="c" data-owner="martin">4</td></tr>
+      <tr><td>Bañadores</td><td class="c" data-owner="adultos">2</td><td class="c" data-owner="hector">2</td><td class="c" data-owner="martin">2</td></tr>
+      <tr><td>Ropa interior</td><td class="c" data-owner="adultos">10</td><td class="c" data-owner="hector">10</td><td class="c" data-owner="martin">10</td></tr>
+      <tr><td>Calcetines</td><td class="c" data-owner="adultos">8 pares</td><td class="c" data-owner="hector">8 pares</td><td class="c" data-owner="martin">8 pares</td></tr>
+      <tr><td>Pijama</td><td class="c" data-owner="adultos">2</td><td class="c" data-owner="hector">2</td><td class="c" data-owner="martin">2</td></tr>
+      <tr><td>Gorra o sombrero</td><td class="c" data-owner="adultos">1</td><td class="c" data-owner="hector">1</td><td class="c" data-owner="martin">1</td></tr>
+      <tr><td>Chubasquero fino</td><td class="c" data-owner="adultos">1</td><td class="c" data-owner="hector">1</td><td class="c" data-owner="martin">1</td></tr>
+      <tr><td>Sudadera / chaqueta ligera</td><td class="c" data-owner="adultos">1</td><td class="c" data-owner="hector">1</td><td class="c" data-owner="martin">1</td></tr>
+      <tr><td>Camisa/vestido para salir</td><td class="c" data-owner="adultos">1–2</td><td class="c" data-owner="hector">1</td><td class="c" data-owner="martin">1</td></tr>
+      <tr><td>Chanclas</td><td class="c" data-owner="adultos">1</td><td class="c" data-owner="hector">1</td><td class="c" data-owner="martin">1</td></tr>
+      <tr><td>Zapatillas cómodas</td><td class="c" data-owner="adultos">1</td><td class="c" data-owner="hector">1</td><td class="c" data-owner="martin">1</td></tr>
+      <tr><td>Ropa para templos</td><td class="c" data-owner="adultos">1 conj.</td><td class="c" data-owner="hector">1 conj.</td><td class="c" data-owner="martin">1 conj.</td></tr>
+    </table>
+    <div class="box info"><span class="bt">ℹ️ Por qué estas cantidades</span>No hace falta ropa para los 17 días completos: con una lavada a mitad de viaje (Chiang Mai, por ejemplo) basta con prendas para 8–9 días.</div>
+    <div class="box tip"><span class="bt">💡 Consejo</span>Prioriza tejidos ligeros y de secado rápido. Con la humedad de Tailandia, el algodón grueso tarda mucho en secar.</div>
+  `
+},
+];
+
+/* ============================================================
+   ESTADO / STORAGE
+   ============================================================ */
+function storeKey(personId){ return STORE_PREFIX + personId; }
+
+function loadChecked(personId){
+  try{
+    const raw = localStorage.getItem(storeKey(personId));
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function saveChecked(personId, obj){
+  try{ localStorage.setItem(storeKey(personId), JSON.stringify(obj)); }catch(e){}
+}
+
+let currentPerson = null;
+let currentChecked = {};
+
+/* ============================================================
+   RENDER: PANTALLA DE SELECCIÓN
+   ============================================================ */
+const totalItems = SECTIONS.reduce((n,s)=> n + (s.html.match(/data-id="/g)||[]).length, 0);
+
+function renderPicker(){
+  const grid = document.getElementById('whoGrid');
+  grid.innerHTML = PEOPLE.map(p=>{
+    const checked = loadChecked(p.id);
+    const done = Object.values(checked).filter(Boolean).length;
+    const pct = totalItems ? Math.round(done/totalItems*100) : 0;
+    return `<button class="who-card" data-person="${p.id}" style="--card-accent:${p.accent}">
+      <span class="who-emoji">${p.emoji}</span>
+      <span class="who-name">${p.name}</span>
+      <span class="who-age">${p.age} años</span>
+      <div class="who-progress-wrap"><div class="who-progress-bar" style="width:${pct}%"></div></div>
+      <div class="who-progress-text">${pct}% listo</div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('.who-card').forEach(btn=>{
+    btn.addEventListener('click', ()=> selectPerson(btn.dataset.person));
+  });
+}
+
+/* ============================================================
+   RENDER: APP
+   ============================================================ */
+function buildSectionsOnce(){
+  const content = document.getElementById('content');
+  const frag = document.createDocumentFragment();
+  SECTIONS.forEach((s, idx)=>{
+    const det = document.createElement('details');
+    det.className = 'acc';
+    det.id = 'sec-' + s.id;
+    if(idx===0) det.open = true;
+    const countHtml = s.noCount ? '' : `<span class="acc-count" id="cnt-${s.id}">0/0</span>`;
+    det.innerHTML = `
+      <summary style="--sec-tint:${s.tint}">
+        <span class="acc-icon" style="--sec-tint:${s.tint}">${s.icon}</span>
+        <span class="acc-titles">
+          <span class="acc-title">${s.title}</span>
+          <span class="acc-sub">${s.sub}</span>
+        </span>
+        ${countHtml}
+        <span class="chev"></span>
+      </summary>
+      <div class="acc-body" style="--sec-color:${s.color}">${s.html}</div>
+    `;
+    frag.appendChild(det);
+  });
+  content.appendChild(frag);
+
+  // reset zone al final
+  const resetWrap = document.createElement('div');
+  resetWrap.className = 'reset-zone';
+  resetWrap.innerHTML = `
+    <p><b>¿Ya has revisado toda la lista?</b><br>Este botón desmarca todas tus casillas para volver a repasar la maleta desde cero. Solo afecta a tu cuenta.</p>
+    <button class="reset-btn" id="resetBtn">🔁 Volver a revisar</button>
+  `;
+  content.appendChild(resetWrap);
+  document.getElementById('resetBtn').addEventListener('click', onReset);
+
+  const madeWith = document.createElement('div');
+  madeWith.className = 'made-with';
+  madeWith.textContent = '✈️ Checklist familiar · Tailandia 2026';
+  content.appendChild(madeWith);
+
+  // listeners de los items (delegación de eventos)
+  content.addEventListener('click', (e)=>{
+    const item = e.target.closest('.item');
+    if(item) toggleItem(item.dataset.id, item);
+  });
+}
+
+function toggleItem(id, el){
+  const isChecked = !currentChecked[id];
+  currentChecked[id] = isChecked;
+  saveChecked(currentPerson.id, currentChecked);
+  el.classList.toggle('checked', isChecked);
+  updateSectionCount(el.closest('details.acc'));
+  updateHeader();
+}
+
+function updateSectionCount(details){
+  if(!details) return;
+  const id = details.id.replace('sec-','');
+  const countEl = document.getElementById('cnt-'+id);
+  if(!countEl) return;
+  const items = details.querySelectorAll('.item');
+  const done = details.querySelectorAll('.item.checked').length;
+  countEl.textContent = `${done}/${items.length}`;
+  countEl.classList.toggle('done', items.length>0 && done===items.length);
+}
+
+function updateAllCounts(){
+  document.querySelectorAll('details.acc').forEach(updateSectionCount);
+}
+
+function applyCheckedState(){
+  document.querySelectorAll('.item').forEach(el=>{
+    const on = !!currentChecked[el.dataset.id];
+    el.classList.toggle('checked', on);
+  });
+  updateAllCounts();
+  updateHeader();
+}
+
+function updateHeader(){
+  const done = Object.values(currentChecked).filter(Boolean).length;
+  const pct = totalItems ? Math.round(done/totalItems*100) : 0;
+  document.getElementById('ringPct').textContent = pct + '%';
+  const circumference = 113;
+  document.getElementById('ringFg').style.strokeDashoffset = circumference - (circumference*pct/100);
+  document.getElementById('ringFg').style.setProperty('--accent-ring', currentPerson.accent);
+  document.getElementById('ringFg').style.stroke = currentPerson.accent;
+
+  const heroLine = document.getElementById('heroLine');
+  const heroSub = document.getElementById('heroSub');
+  if(pct===0){
+    heroLine.textContent = `¡Vamos ${currentPerson.name}!`;
+    heroSub.textContent = 'Toca cada apartado y marca lo que ya tengas listo.';
+  }else if(pct>=100){
+    heroLine.textContent = '¡Maleta lista! 🎉';
+    heroSub.textContent = 'Lo tienes todo marcado. Buen viaje a Tailandia.';
+  }else{
+    heroLine.textContent = `Vas por el ${pct}%`;
+    heroSub.textContent = 'Sigue así, ya te queda menos para el vuelo.';
+  }
+}
+
+function highlightRopa(){
+  const owner = currentPerson.id === 'martin' ? 'martin'
+              : currentPerson.id === 'hector' ? 'hector'
+              : 'adultos';
+  document.querySelectorAll('#ropaTable [data-owner]').forEach(cell=>{
+    cell.classList.toggle('mine', cell.dataset.owner === owner);
+  });
+}
+
+function onReset(){
+  const ok = confirm(`Esto va a desmarcar TODAS tus casillas (${currentPerson.name}). ¿Seguro que quieres volver a revisar la lista desde cero?`);
+  if(!ok) return;
+  currentChecked = {};
+  saveChecked(currentPerson.id, currentChecked);
+  applyCheckedState();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   NAVEGACIÓN ENTRE PANTALLAS
+   ============================================================ */
+function selectPerson(personId){
+  currentPerson = PEOPLE.find(p=>p.id===personId);
+  if(!currentPerson) return;
+  currentChecked = loadChecked(currentPerson.id);
+  try{ localStorage.setItem(CURRENT_KEY, currentPerson.id); }catch(e){}
+
+  document.getElementById('topName').textContent = currentPerson.emoji + ' ' + currentPerson.name;
+  document.documentElement.style.setProperty('--accent', currentPerson.accent);
+
+  document.getElementById('picker').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+
+  if(!document.getElementById('content').dataset.built){
+    buildSectionsOnce();
+    document.getElementById('content').dataset.built = '1';
+  }
+  applyCheckedState();
+  highlightRopa();
+  window.scrollTo(0,0);
+}
+
+function backToPicker(){
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('picker').style.display = 'flex';
+  renderPicker();
+}
+
+document.getElementById('switchBtn').addEventListener('click', backToPicker);
+
+/* ============================================================
+   INICIO
+   ============================================================ */
+renderPicker();
+
+// si ya había una persona elegida antes en este móvil, entra directo
+try{
+  const saved = localStorage.getItem(CURRENT_KEY);
+  if(saved && PEOPLE.some(p=>p.id===saved)){
+    selectPerson(saved);
+  }
+}catch(e){}
+</script>
+</body>
+</html>
